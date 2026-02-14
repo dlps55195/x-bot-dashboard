@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 export async function POST() {
   const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-  const REPO_OWNER = "YOUR_GITHUB_USERNAME"; // <-- Change this!
+  const REPO_OWNER = "dlps55195"; // <-- Change this!
   const REPO_NAME = "x-bot-worker"; // <-- Change this if different
 
   try {

@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 
 export async function POST() {
   const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-  const REPO_OWNER = "dlps55195"; // <-- Change this!
-  const REPO_NAME = "x-bot-worker"; // <-- Change this if different
+  const REPO_OWNER = "dlps55195"; 
+  const REPO_NAME = "x-bot-worker"; 
 
   try {
     const res = await fetch(
@@ -15,19 +15,13 @@ export async function POST() {
           Accept: 'application/vnd.github.v3+json',
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          event_type: 'start_bot', // This matches the 'on: repository_dispatch' in your YAML
-        }),
+        body: JSON.stringify({ event_type: 'start_bot' }),
       }
     );
 
-    if (!res.ok) {
-      const errorText = await res.text();
-      return NextResponse.json({ error: errorText }, { status: res.status });
-    }
-
-    return NextResponse.json({ message: 'Worker triggered successfully!' });
+    if (!res.ok) return NextResponse.json({ error: 'GitHub rejected request' }, { status: 401 });
+    return NextResponse.json({ message: 'Worker triggered!' });
   } catch (err) {
-    return NextResponse.json({ error: 'Failed to trigger worker' }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

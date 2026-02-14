@@ -26,19 +26,31 @@ export default function Dashboard() {
 
   const handleLaunch = async () => {
     setStatus("saving");
-    await supabase.from("profiles").update({
+    
+    // 1. Update Supabase
+    const { error: updateError } = await supabase.from("profiles").update({
       x_cookies: cookies,
       target_lists: [targetList],
       is_active: true,
     }).eq("id", user.id);
 
+    if (updateError) {
+      alert("Error saving settings");
+      setStatus("idle");
+      return;
+    }
+
     setStatus("triggering");
+    
+    // 2. Trigger GitHub Action
     const res = await fetch("/api/trigger-bot", { method: "POST" });
+    
     if (res.ok) {
       setStatus("success");
-      setTimeout(() => setStatus("idle"), 3000);
+      // Reset back to idle after 5 seconds
+      setTimeout(() => setStatus("idle"), 5000);
     } else {
-      alert("Trigger failed.");
+      alert("Failed to wake up the worker.");
       setStatus("idle");
     }
   };
@@ -66,12 +78,31 @@ export default function Dashboard() {
           />
         </div>
         <button 
-          onClick={handleLaunch}
-          disabled={status !== "idle"}
-          className="w-full py-4 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold transition-all"
-        >
-          {status === "idle" ? "Save & Launch Bot 🚀" : "Processing..."}
-        </button>
+  onClick={handleLaunch}
+  disabled={status !== "idle"}
+  className={`w-full py-4 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
+    status === "success" 
+      ? "bg-green-600 text-white" 
+      : status === "idle" 
+      ? "bg-blue-600 hover:bg-blue-500 text-white" 
+      : "bg-zinc-800 text-zinc-400 cursor-not-allowed"
+  }`}
+>
+  {status === "idle" && "Save & Launch Bot 🚀"}
+  {status === "saving" && "Saving Settings... 💾"}
+  {status === "triggering" && "Waking up Worker... ⚡"}
+  {status === "success" && (
+    <>
+      <span className="text-xl">✅</span> Successfully Launched!
+    </>
+  )}
+</button>
+
+{status === "success" && (
+  <p className="text-center text-sm text-green-400 animate-pulse mt-2">
+    The bot is now scanning your lists. Check your GitHub Actions for live logs!
+  </p>
+)}
       </div>
     </div>
   );
